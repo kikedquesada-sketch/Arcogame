@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego PRO MAX ABSOLUTO 😈</title>
+
+<!-- 📱 MODO MÓVIL + APP -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    background: #111;
+    color: white;
+    margin: 0;
+    padding: 20px;
+    overflow: hidden;
+    height: 100vh;
+    transition: all 0.2s;
+  }
+
+  button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s;
+  }
+
+  #error {
+    color: red;
+    height: 25px;
+  }
+
+  @keyframes shake {
+    0% { transform: translate(0px, 0px); }
+    25% { transform: translate(4px, -4px); }
+    50% { transform: translate(-4px, 4px); }
+    75% { transform: translate(4px, 4px); }
+    100% { transform: translate(0px, 0px); }
+  }
+
+  .vibrar {
+    animation: shake 0.12s infinite;
+  }
+
+  .caos {
+    animation: shake 0.05s infinite;
+    background: #200;
+  }
+
+  /* botón fullscreen */
+  #fs {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 999;
+    font-size: 12px;
+  }
+</style>
+</head>
+
+<body>
+
+<button id="fs" onclick="fullScreen()">📱 Fullscreen</button>
+
+<h1>TEST DEFINITIVO 😈</h1>
+<p id="texto"></p>
+<p id="error"></p>
+<div id="opciones"></div>
+
+<script>
+
+let estado = "inicio";
+
+let fallosPorEstado = {
+  inicio: 0,
+  pandereta: 0,
+  pedos: 0,
+  graciosa: 0,
+  baile: 0
+};
+
+let fallosGlobal = 0;
+let vecesEnCaos = 0;
+
+let modoJefe = false;
+let modoDios = false;
+let reputacion = 0;
+
+const frases = [
+  "NO insistas 😏",
+  "esto va mal para ti 💀",
+  "Arco sigue ganando 👑",
+  "cada vez peor 😂",
+  "¿de verdad quieres seguir?"
+];
+
+// ---------------- FULLSCREEN ----------------
+
+function fullScreen() {
+  const elem = document.documentElement;
+  if (elem.requestFullscreen) elem.requestFullscreen();
+  else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+  else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+}
+
+// ---------------- RENDER ----------------
+
+function render() {
+  const texto = document.getElementById("texto");
+  const opciones = document.getElementById("opciones");
+  opciones.innerHTML = "";
+
+  const fallos = fallosPorEstado[estado] || 0;
+
+  if (fallos >= 3) document.body.classList.add("caos");
+  else document.body.classList.remove("caos");
+
+  if (vecesEnCaos >= 2) modoJefe = true;
+  if (reputacion >= 5) modoDios = true;
+
+  if (modoDios) {
+    document.body.style.background = "#000";
+    texto.innerText = "👑 MODO DIOS ACTIVADO 👑\nEl juego ahora te reconoce...";
+  }
+
+  function troll() {
+    document.getElementById("error").innerText =
+      frases[Math.floor(Math.random() * frases.length)];
+  }
+
+  function mover(btn) {
+    const x = Math.random() * 120 - 60;
+    const y = Math.random() * 40 - 20;
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function crear(textoBtn, accion, correcto = false) {
+    const btn = document.createElement("button");
+    btn.innerText = textoBtn;
+
+    if (correcto) {
+      let scale = 1 + (fallos * 0.25);
+      btn.style.transform = `scale(${scale})`;
+      if (fallos > 0) btn.classList.add("vibrar");
+    }
+
+    if (modoDios && correcto) btn.innerText = "✔ " + textoBtn;
+    if (modoDios && !correcto) btn.innerText = "❌ (mentira)";
+
+    btn.onclick = () => {
+      if (modoDios && !correcto) {
+        document.getElementById("error").innerText = "el juego te engañó 😈";
+        fallar();
+        return;
+      }
+      accion();
+    };
+
+    if (!correcto) {
+      btn.onmouseenter = () => {
+        if (fallos > 1 || modoJefe) mover(btn);
+      };
+    }
+
+    opciones.appendChild(btn);
+  }
+
+  // ---------------- NIVELES ----------------
+
+  if (estado === "inicio") {
+    texto.innerText = "¿Quién es la mejor persona del mundo?";
+    crear("Kike", () => { troll(); fallar(); });
+    crear("Claramente Kike", () => { troll(); fallar(); });
+    crear("Arco ❤️‍🩹", () => cambiar("pandereta"), true);
+  }
+
+  else if (estado === "pandereta") {
+    texto.innerText = "¿Quién toca mejor la pandereta?";
+    crear("Random", () => { troll(); fallar(); });
+    crear("Kike", () => { troll(); fallar(); });
+    crear("Arco ❤️‍🩹", () => cambiar("pedos"), true);
+  }
+
+  else if (estado === "pedos") {
+    texto.innerText = "¿Quién se tira mejores pedos?";
+    crear("Kike", () => { troll(); fallar(); });
+
+    // 😈 cambio pedido
+    crear("Kike post fabada", () => { troll(); fallar(); });
+
+    crear("Arco ❤️‍🩹", () => cambiar("graciosa"), true);
+  }
+
+  else if (estado === "graciosa") {
+    texto.innerText = "¿Quién es absurdamente graciosa?";
+    crear("Meme", () => { troll(); fallar(); });
+    crear("Kike post fabada", () => { troll(); fallar(); });
+    crear("Arco ❤️‍🩹", () => cambiar("baile"), true);
+  }
+
+  else if (estado === "baile") {
+    texto.innerText = "¿Quién baila mejor?";
+    crear("Kike", () => { troll(); fallar(); });
+    crear("Arco 💃", () => cambiar("final"), true);
+  }
+
+  else if (estado === "final") {
+
+    const reward = document.createElement("div");
+
+    if (modoDios) {
+      texto.innerText = "👑 FINAL DIVINO 👑\nHas trascendido el sistema";
+
+      reward.innerHTML = `
+        <h2 style="color: gold;">✨ MODO DIOS COMPLETADO ✨</h2>
+        <p>El juego ya no te controla.</p>
+      `;
+    } else {
+      texto.innerText = "CONCLUSIÓN:\nArco ❤️‍🩹 domina TODO 💖";
+
+      reward.innerHTML = `
+        <h2 style="color: gold;">🏆 RECOMPENSA DESBLOQUEADA</h2>
+        <p>Has completado el juego</p>
+      `;
+    }
+
+    const secret = document.createElement("button");
+    secret.innerText = modoDios
+      ? "☠ ROMPER EL BUCLE"
+      : "💎 ACTIVAR RECOMPENSA";
+
+    secret.onclick = () => {
+      document.body.style.background = modoDios ? "#000" : "#300";
+      document.getElementById("texto").innerText = modoDios
+        ? "☠ HAS ESCAPADO DEL BUCLE ☠"
+        : "👑 RECOMPENSA ACTIVADA 👑";
+    };
+
+    reward.appendChild(secret);
+    opciones.appendChild(reward);
+  }
+}
+
+// ---------------- LOGICA ----------------
+
+function fallar() {
+  fallosGlobal++;
+  fallosPorEstado[estado]++;
+  reputacion--;
+
+  if (fallosPorEstado[estado] <= -2) {
+    document.body.classList.add("caos");
+    vecesEnCaos++;
+  }
+
+  render();
+}
+
+function cambiar(nuevo) {
+  reputacion++;
+  document.body.classList.remove("caos");
+  document.getElementById("error").innerText = "";
+  estado = nuevo;
+  render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
